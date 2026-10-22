@@ -454,7 +454,7 @@ export default function Dashboard() {
           <span className="text-[11px] text-txt-muted ml-1">
             {mode === 'actual'
               ? 'Real outcomes: refunds deducted, COD/C2P counted only when delivered, freight only on shipped orders'
-              : 'Model: COD/C2P at 30% delivery, freight at 70% dispatch'}
+              : 'Model: COD 30% / C2P 65% delivery, freight at 70% dispatch'}
           </span>
           {mode === 'actual' && (
             <button onClick={syncTracking} disabled={!!trackProgress || loading} className="btn-primary flex items-center gap-2 ml-auto text-xs">
@@ -598,7 +598,7 @@ export default function Dashboard() {
             <Stat label={mode === 'actual' ? 'Prepaid Collected (net refunds)' : 'Prepaid Revenue (incl. C2P)'} value={`₹${formatExact(p.revenue.prepaidRevenueTotal)}`}
               sub={mode === 'actual' ? `Refunded: ₹${formatExact(p.revenue.refunded || 0)}` : `Prepaid: ₹${formatExact(p.revenue.prepaidRevenue)} + C2P: ₹${formatExact(p.revenue.c2pUpfront)}`} color="text-cash-green" />
             <Stat label={mode === 'actual' ? 'COD Delivered Revenue' : 'COD Expected Revenue'} value={`₹${formatExact(p.revenue.codRevenueExpected)}`}
-              sub={mode === 'actual' ? `In transit: ₹${formatExact(p.actual?.atStake || 0)}` : 'COD + C2P remaining at 30%'} color="text-txt-muted" />
+              sub={mode === 'actual' ? `In transit: ₹${formatExact(p.actual?.atStake || 0)}` : 'COD at 30%, C2P remaining at 65%'} color="text-txt-muted" />
             <Stat label="Meta Spend (incl. GST)" value={`₹${formatExact(p.expenses.metaAds)}`}
               sub={`Prepaid Rev / Ad Spend: ${p.metrics.prepaidToAdSpend > 0 ? (p.metrics.prepaidToAdSpend * 100).toFixed(0) + '%' : '--'}`}
               color={p.metrics.prepaidToAdSpend > 1.5 ? 'text-cash-green' : p.metrics.prepaidToAdSpend > 0 ? 'text-cash-red' : 'text-txt-muted'} />
@@ -693,7 +693,7 @@ export default function Dashboard() {
                 <div className="text-[10px] text-txt-muted uppercase tracking-wider mb-1">Income</div>
                 <PnLLine label="Prepaid (Cashfree)" value={`₹${formatExact(p.revenue.prepaidRevenue)}`} indent />
                 <PnLLine label={`C2P upfront (${p.overview.c2pOrders} x ₹150)`} value={`₹${formatExact(p.revenue.c2pUpfront)}`} indent />
-                <PnLLine label="C2P COD portion (30%)" value={`₹${formatExact(Math.max(0, p.revenue.c2pExpected - (p.revenue.c2pUpfront || p.overview.c2pOrders * 150)))}`} indent />
+                <PnLLine label="C2P COD portion (65%)" value={`₹${formatExact(Math.max(0, p.revenue.c2pExpected - (p.revenue.c2pUpfront || p.overview.c2pOrders * 150)))}`} indent />
                 <PnLLine label="COD revenue (30%)" value={`₹${formatExact(p.revenue.codExpected)}`} indent />
                 <PnLLine label="Expected Revenue" value={`₹${formatExact(p.revenue.expectedRevenue)}`} bold />
                 <div className="text-[10px] text-txt-muted uppercase tracking-wider mt-3 mb-1">Expenses</div>

@@ -104,6 +104,7 @@ export default async function handler(req, res) {
         fulfillmentStatus: order.fulfillment_status,
         cancelled: isCancelled,
         cancelledAt: order.cancelled_at || null,
+        isDraft: order.source_name === 'shopify_draft_order', // team's complaint/replacement draft orders — filtered out below
         tags: order.tags || '',
         // --- Actual-profit inputs ---
         // AWBs from fulfillments (NimbusPost tracking numbers)
@@ -135,7 +136,7 @@ export default async function handler(req, res) {
         }),
         noteAttributes: order.note_attributes || [],
       };
-    });
+    }).filter(o => !o.isDraft); // drop complaint draft orders (source_name=shopify_draft_order) so they don't skew order counts / CPP / revenue
 
     // Summary
     const active = orders.filter(o => !o.cancelled);

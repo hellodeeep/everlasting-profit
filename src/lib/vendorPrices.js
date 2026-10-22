@@ -721,7 +721,8 @@ export const COD_DISPATCH_RATE = 0.7
 
 // Payment rates
 export const C2P_AMOUNT = 150         // upfront collection for PPCOD
-export const COD_DELIVERY_RATE = 0.3  // 30% of COD orders actually deliver (70% ship, ~43% of shipped deliver)
+export const COD_DELIVERY_RATE = 0.3  // 30% of pure-COD orders actually deliver (70% ship, ~43% of shipped deliver)
+export const C2P_DELIVERY_RATE = 0.65 // 65% of partial-COD (C2P/PPCOD) orders deliver the COD remainder — ₹150 is already prepaid so delivery is much higher than pure COD
 
 // Fee rates (on Cashfree collection only)
 export const FEE_RATES = {

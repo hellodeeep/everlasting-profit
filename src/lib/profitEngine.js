@@ -1,4 +1,4 @@
-import { findVendorPrice, detectBuyMultiplier, detectPackMultiplier, C2P_AMOUNT, COD_DELIVERY_RATE, COD_DISPATCH_RATE, LOGISTICS_COSTS, FEE_RATES } from './vendorPrices'
+import { findVendorPrice, detectBuyMultiplier, detectPackMultiplier, C2P_AMOUNT, COD_DELIVERY_RATE, C2P_DELIVERY_RATE, COD_DISPATCH_RATE, LOGISTICS_COSTS, FEE_RATES } from './vendorPrices'
 
 // Configurable family aliases, built from the Product DB (name + matchPatterns).
 // Lets several distinct product titles roll up into one family — e.g. the 11
@@ -92,11 +92,11 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
     fullOrderRevenue = activeOrders.reduce((s, o) => s + o.totalPrice, 0)
   }
 
-  // Expected revenue: prepaid 100%, C2P = 150 upfront + remaining at 50%, COD = 50%
+  // Expected revenue: prepaid 100%, C2P = ₹150 upfront + remaining at C2P_DELIVERY_RATE (65%), pure COD = COD_DELIVERY_RATE (30%)
   const c2pUpfront = c2pOrders.length * C2P_AMOUNT
   const c2pExpected = productFilter
-    ? (c2pRevenue > 0 ? c2pOrders.length * C2P_AMOUNT * (c2pRevenue / (c2pOrders.reduce((s,o) => s+o.totalPrice,0)||1)) + (c2pRevenue - c2pOrders.length * C2P_AMOUNT * (c2pRevenue / (c2pOrders.reduce((s,o) => s+o.totalPrice,0)||1))) * COD_DELIVERY_RATE : 0)
-    : c2pOrders.reduce((s, o) => s + C2P_AMOUNT + Math.max(0, o.totalPrice - C2P_AMOUNT) * COD_DELIVERY_RATE, 0)
+    ? (c2pRevenue > 0 ? c2pOrders.length * C2P_AMOUNT * (c2pRevenue / (c2pOrders.reduce((s,o) => s+o.totalPrice,0)||1)) + (c2pRevenue - c2pOrders.length * C2P_AMOUNT * (c2pRevenue / (c2pOrders.reduce((s,o) => s+o.totalPrice,0)||1))) * C2P_DELIVERY_RATE : 0)
+    : c2pOrders.reduce((s, o) => s + C2P_AMOUNT + Math.max(0, o.totalPrice - C2P_AMOUNT) * C2P_DELIVERY_RATE, 0)
   const codExpected = codRevenue * COD_DELIVERY_RATE
   const expectedRevenue = prepaidRevenue + c2pExpected + codExpected
   const cashfreeCollection = prepaidRevenue + c2pUpfront
@@ -318,7 +318,7 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
   const products = Object.values(productMap).map(p => {
     const share = p.revenue / totalRevForAlloc
     const pExpRev = p.prepaidRevenue
-      + (p.c2pOrders > 0 ? (C2P_AMOUNT * p.c2pOrders) + Math.max(0, p.c2pRevenue - C2P_AMOUNT * p.c2pOrders) * COD_DELIVERY_RATE : 0)
+      + (p.c2pOrders > 0 ? (C2P_AMOUNT * p.c2pOrders) + Math.max(0, p.c2pRevenue - C2P_AMOUNT * p.c2pOrders) * C2P_DELIVERY_RATE : 0)
       + p.codRevenue * COD_DELIVERY_RATE
 
     const metaKey = p.name + '_withGST'
@@ -354,9 +354,9 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
     // Prepaid Revenue (full order totals) + C2P upfront
     const prepaidRevenueTotal = p.fullPrepaidRevenue + (c2pOrderCount * C2P_AMOUNT)
 
-    // COD expected revenue (full order totals for COD at 30%)
+    // Expected realized revenue from the on-delivery portion: pure COD at 30%, C2P remainder at 65%
     const codRevenueExpected = p.fullCodRevenue * COD_DELIVERY_RATE
-      + Math.max(0, p.fullC2pRevenue - c2pOrderCount * C2P_AMOUNT) * COD_DELIVERY_RATE
+      + Math.max(0, p.fullC2pRevenue - c2pOrderCount * C2P_AMOUNT) * C2P_DELIVERY_RATE
 
     // Prepaid Revenue to Meta Spend %
     const prepaidToAdSpend = pAds > 0 ? prepaidRevenueTotal / pAds : 0
