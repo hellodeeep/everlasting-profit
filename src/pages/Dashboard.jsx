@@ -594,14 +594,17 @@ export default function Dashboard() {
           </div>
 
           {/* Row 2: Revenue & Profit */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <Stat label={mode === 'actual' ? 'Prepaid Collected (net refunds)' : 'Prepaid Revenue (incl. C2P)'} value={`₹${formatExact(p.revenue.prepaidRevenueTotal)}`}
               sub={mode === 'actual' ? `Refunded: ₹${formatExact(p.revenue.refunded || 0)}` : `Prepaid: ₹${formatExact(p.revenue.prepaidRevenue)} + C2P: ₹${formatExact(p.revenue.c2pUpfront)}`} color="text-cash-green" />
             <Stat label={mode === 'actual' ? 'COD Delivered Revenue' : 'COD Expected Revenue'} value={`₹${formatExact(p.revenue.codRevenueExpected)}`}
               sub={mode === 'actual' ? `In transit: ₹${formatExact(p.actual?.atStake || 0)}` : 'COD at 30%, C2P remaining at 65%'} color="text-txt-muted" />
             <Stat label="Meta Spend (incl. GST)" value={`₹${formatExact(p.expenses.metaAds)}`}
-              sub={`Prepaid Rev / Ad Spend: ${p.metrics.prepaidToAdSpend > 0 ? (p.metrics.prepaidToAdSpend * 100).toFixed(0) + '%' : '--'}`}
-              color={p.metrics.prepaidToAdSpend > 1.5 ? 'text-cash-green' : p.metrics.prepaidToAdSpend > 0 ? 'text-cash-red' : 'text-txt-muted'} />
+              sub={`Pre-GST: ₹${formatExact(p.expenses.metaAdsPreGST)}`}
+              color="text-txt-muted" />
+            <Stat label="Spend → Prepaid Multiple" value={`${p.metrics.prepaidToAdSpend > 0 ? p.metrics.prepaidToAdSpend.toFixed(2) + 'x' : '--'}`}
+              sub={`₹${formatExact(p.revenue.cashfreeCollection)} Cashfree ÷ ₹${formatExact(p.expenses.metaAds)} Meta+GST`}
+              color={p.metrics.prepaidToAdSpend >= 2 ? 'text-cash-green' : p.metrics.prepaidToAdSpend >= 1 ? 'text-yellow-600' : 'text-cash-red'} />
             <Stat label={mode === 'actual' ? 'Actual Profit' : 'Expected Profit'} value={`₹${formatExact(p.profit.expected)}`}
               sub={`${formatPercent(p.profit.margin)} margin | ₹${Math.round(p.profit.perOrder)}/order`}
               color={p.profit.expected >= 0 ? 'text-cash-green' : 'text-cash-red'} />
