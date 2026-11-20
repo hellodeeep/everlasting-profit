@@ -222,7 +222,10 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
     let v = addonCache.get(title)
     if (v === undefined) {
       const l = title.toLowerCase()
-      v = ADDON_PATTERNS.find(a => a.match.some(m => l.includes(m)))?.key || null
+      // The Black Friday Box is a hero/combo tracked separately (see bfBoxAttach) and its
+      // title contains "jhumka box" etc. — never classify it as an add-on.
+      v = l.includes('black friday box') ? null
+        : (ADDON_PATTERNS.find(a => a.match.some(m => l.includes(m)))?.key || null)
       addonCache.set(title, v)
     }
     return v
@@ -283,6 +286,30 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
       orders: pf.orders,
     }
   })
+
+  // ====== BLACK FRIDAY BOX upsell attach rate, by source landing page ======
+  // "Of orders that bought <source> as a standalone item, how many also added the
+  // Black Friday Box upsell?" Source detection excludes the Box line itself (its title
+  // contains the component names). Denominator = buyers of the source product (NOT page
+  // visitors — the app has no traffic data).
+  const BF_BOX_MATCH = 'black friday box'
+  const BF_SOURCES = [
+    { key: 'name necklace', label: 'Name Necklace' },
+    { key: 'snake anklet', label: 'Snake Anklet' },
+    { key: 'butterfly anklet', label: 'Butterfly Anklet' },
+    { key: '12 in 1 personalised jhumka box', label: 'Jhumka Box' },
+  ]
+  const bfBoxAttach = BF_SOURCES.map(src => {
+    let sourceOrders = 0, withBox = 0, boxRevenue = 0
+    activeOrders.forEach(order => {
+      const hasSource = order.lineItems.some(i => { const t = (i.title || '').toLowerCase(); return t.includes(src.key) && !t.includes(BF_BOX_MATCH) })
+      if (!hasSource) return
+      sourceOrders++
+      const boxLines = order.lineItems.filter(i => (i.title || '').toLowerCase().includes(BF_BOX_MATCH))
+      if (boxLines.length) { withBox++; boxRevenue += boxLines.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0) }
+    })
+    return { key: src.key, label: src.label, sourceOrders, withBox, attachRate: sourceOrders > 0 ? withBox / sourceOrders : 0, boxRevenue }
+  }).filter(x => x.sourceOrders > 0)
 
   // ====== LOGISTICS (new logic: COD/C2P at 70% dispatch rate) ======
   const nPrepaid = prepaidOrders.length
@@ -410,7 +437,7 @@ export function calculateFullPnL(orders, metaAllocation = {}, customVendorPrices
       adSpendRatio: expectedRevenue > 0 ? metaSpendForView / expectedRevenue : 0,
       prepaidToAdSpend: metaSpendForView > 0 ? (prepaidRevenue + c2pUpfront) / metaSpendForView : 0 },
     products, orderDetails, allFamilies,
-    metaAllocation, upsellAnalysis,
+    metaAllocation, upsellAnalysis, bfBoxAttach,
     unpriced: { units: unpricedUnits, revenue: unpricedRevenue,
       families: Object.values(unpriced).sort((a, b) => b.revenue - a.revenue) },
   }

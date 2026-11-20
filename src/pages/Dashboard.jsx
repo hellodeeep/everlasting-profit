@@ -880,6 +880,38 @@ export default function Dashboard() {
             </div>
           )}
 
+          {/* Black Friday Box upsell attach rate by source page */}
+          {ap && Array.isArray(ap.bfBoxAttach) && ap.bfBoxAttach.length > 0 && !productFilter && (
+            <div className="glass-card overflow-hidden">
+              <div className="px-5 py-3 border-b border-brand-300/50">
+                <h3 className="text-sm font-semibold text-accent">Black Friday Box — Upsell Attach Rate</h3>
+                <p className="text-[10px] text-txt-muted mt-0.5">Of buyers of each source product, the % whose order also added the Black Friday Box. Denominator = buyers of that product (the app has no page-visitor/traffic data).</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left whitespace-nowrap">
+                  <thead><tr className="border-b border-brand-300/50 text-[10px] text-txt-muted uppercase tracking-wider">
+                    <th className="py-2.5 px-3">Source page</th>
+                    <th className="py-2.5 px-2 text-right">Buyers</th>
+                    <th className="py-2.5 px-2 text-right">Also bought BF Box</th>
+                    <th className="py-2.5 px-2 text-right">Attach Rate</th>
+                    <th className="py-2.5 px-2 text-right">BF Box Revenue</th>
+                  </tr></thead>
+                  <tbody>
+                    {ap.bfBoxAttach.map(b => (
+                      <tr key={b.key} className="border-b border-brand-300/50/50">
+                        <td className="py-2.5 px-3 text-sm text-accent font-medium">{b.label}</td>
+                        <td className="py-2.5 px-2 text-right font-mono text-xs text-txt-secondary">{b.sourceOrders}</td>
+                        <td className="py-2.5 px-2 text-right font-mono text-xs text-cash-green">{b.withBox}</td>
+                        <td className={`py-2.5 px-2 text-right font-mono text-xs font-bold ${b.attachRate >= 0.15 ? 'text-cash-green' : b.attachRate >= 0.05 ? 'text-yellow-600' : 'text-cash-red'}`}>{(b.attachRate * 100).toFixed(1)}%</td>
+                        <td className="py-2.5 px-2 text-right font-mono text-xs text-txt-primary">₹{formatExact(b.boxRevenue)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {/* Upsell drill-down for filtered product */}
           {productFilter && ap?.upsellAnalysis?.[productFilter] && (() => {
             const u = ap.upsellAnalysis[productFilter]

@@ -736,8 +736,18 @@ export const FEE_RATES = {
 // (e.g. "arabic name necklace" beats "name necklace").
 const DEFAULT_KEYS_BY_LENGTH = Object.keys(DEFAULT_VENDOR_PRICES).sort((a, b) => b.length - a.length)
 
+// Combo / hamper SKUs whose titles literally contain their component names
+// (e.g. "Black Friday Box: Name Necklace + Jhumka Box + 1 Anklet + Eternal Heart").
+// Matched FIRST so a component substring ("name necklace") can't shadow the real
+// build cost. A matching Products-DB entry (customPrices) still overrides. Chocolate
+// is a separate line item, tracked on its own line, so it is NOT in the box cost.
+export const COMBO_VENDOR_PRICES = { 'black friday box': 525 } // 115 necklace + 250 jhumka + 40 anklet + 120 eternal heart
+
 export function findVendorPrice(title, customPrices = {}) {
   const lower = (title || '').toLowerCase()
+  for (const key in COMBO_VENDOR_PRICES) {
+    if (lower.includes(key)) return customPrices[key] ?? COMBO_VENDOR_PRICES[key]
+  }
   const customKeys = Object.keys(customPrices).sort((a, b) => b.length - a.length)
   for (const key of customKeys) {
     if (key && lower.includes(key)) return customPrices[key]
