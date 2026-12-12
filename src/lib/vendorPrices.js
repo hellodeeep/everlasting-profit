@@ -741,7 +741,12 @@ const DEFAULT_KEYS_BY_LENGTH = Object.keys(DEFAULT_VENDOR_PRICES).sort((a, b) =>
 // Matched FIRST so a component substring ("name necklace") can't shadow the real
 // build cost. A matching Products-DB entry (customPrices) still overrides. Chocolate
 // is a separate line item, tracked on its own line, so it is NOT in the box cost.
-export const COMBO_VENDOR_PRICES = { 'black friday box': 525 } // 115 necklace + 250 jhumka + 40 anklet + 120 eternal heart
+export const COMBO_VENDOR_PRICES = {
+  'black friday box': 525, // 115 necklace + 250 jhumka + 40 anklet + 120 eternal heart
+  // Princess Hamper (renamed Black Friday Box). Eternal Heart removed 9 Dec 2026.
+  // 115 name necklace + 250 jhumka box + 35 anklet + 22 (3 window boxes) = 422
+  'princess hamper': 422,
+}
 
 export function findVendorPrice(title, customPrices = {}) {
   const lower = (title || '').toLowerCase()
